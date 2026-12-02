@@ -102,8 +102,13 @@ run.bat, run.sh         Launchers: create .venv if missing, install packages, st
 setup_env.bat/.sh       One-time setup of .venv
 check.bat/.sh           Runs check_setup.py: Python, packages, credentials, TOTP, network, login
 check_setup.py
-install_trade_web.py    Self-contained installer that writes the project files (generated)
+build_package.py        Builds and verifies the release zip (dist/)
+install_trade_web.py    Old self-extracting installer - outdated, not packaged
 requirements.txt        Runtime packages;  requirements-dev.txt adds pytest + ruff
+requirements.lock.txt   Exact tested runtime versions (+ requirements-dev.lock.txt for tools)
+INSTALL.md              Install / upgrade / rollback guide shipped in the package
+deploy/godaddy-vps/     Linux server deployment: install.sh, systemd service, nginx, fail2ban, DEPLOY.md
+*.example.txt           Settings templates for fyersLogin.txt and telegram.txt
 pyproject.toml          ruff + pytest configuration
 
 app/
@@ -311,7 +316,8 @@ Index trade capture (one event in `index_trades/<date>.json`):
 | Control | Where | What it does |
 |---|---|---|
 | Loopback only | `run.py` | Binds to `127.0.0.1`; no option to bind elsewhere |
-| Host allow-list | `guard()` | `Host` must be `127.0.0.1` or `localhost`, else 400 (blocks DNS rebinding) |
+| Host allow-list | `guard()` | `Host` must be `127.0.0.1`, `localhost` or a name in `TRADE_WEB_ALLOWED_HOSTS`, else 400 (blocks DNS rebinding) |
+| Server deployment | `deploy/godaddy-vps/` | nginx in front: HTTPS, website login (bcrypt htpasswd + fail2ban), rate limit; the app stays on `127.0.0.1` as an unprivileged, sandboxed systemd service; secrets mode 640 root:tradeweb |
 | CSRF guard | `guard()` | Non-GET requests need `Sec-Fetch-Site: same-origin`; browsers without it fall back to an `Origin`/`Referer` check that rejects other hosts and `null` |
 | CSP | `after_request` | `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; form-action 'self'` |
 | Other headers | `after_request` | `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` |
@@ -321,7 +327,8 @@ Index trade capture (one event in `index_trades/<date>.json`):
 | Login lock-out protection | FyersService | 60 s cool-down after a failed login |
 
 Note: `/api/profile` returns Fyers' raw profile, including unmasked PAN, e-mail and mobile number.
-That is acceptable only because the server is reachable from this PC alone.
+That is acceptable only because the server is reachable from this PC alone, or, on the VPS, only
+after the website login.
 
 ---
 
@@ -338,6 +345,7 @@ That is acceptable only because the server is reachable from this PC alone.
 | `NO_BROWSER=1` / `--no-browser` | env / CLI | off | Don't open the browser |
 | `FLASK_DEBUG=1` / `--debug` | env / CLI | off | Flask dev server with reload (VS Code F5 sets this) |
 | `--threads` | CLI | 8 | Waitress worker threads |
+| `TRADE_WEB_ALLOWED_HOSTS` | env | — | Extra comma-separated host names to answer (set only on the VPS, behind nginx) |
 
 ---
 
@@ -370,3 +378,28 @@ Testing approach:
 
 Deployment model: a single user's PC. Keep the process running during market hours (start before
 09:20 IST) for the scanners, the 10:30 / 14:30 history captures and alerts.
+
+### Building a release
+
+```
+.venv\Scripts\python build_package.py --verify
+```
+
+1. **Gates:** ruff and the full test suite must pass.
+2. **Allow-list copy:** code, templates, static files, tests, docs, launchers, lock files and example
+   settings only — never `fyersLogin.txt`, `telegram.txt`, `data/`, `logs/`, `.venv` or caches.
+3. **Secret scan:** fails the build if any packaged file contains a value from this machine's real
+   `fyersLogin.txt`, `telegram.txt` or cached access token, or anything shaped like a bot or access token.
+4. **Output:** `dist/TradeWeb-<version>.zip` with `BUILD_INFO.json` (version, build time, Python, test
+   result, SHA-256 per file) and `dist/TradeWeb-<version>.zip.sha256`.
+5. **`--verify`:** extracts the zip into an empty temp folder, runs `setup_env.bat` (fresh `.venv` from
+   `requirements.lock.txt`), checks every locked version installed exactly, runs the tests there, starts
+   the server and checks `/health` and the pages.
+
+The version lives in `app/__init__.py` (`__version__`) and is reported by `/health`.
+`requirements.lock.txt` / `requirements-dev.lock.txt` pin the exact tested versions; to change a
+dependency, edit `requirements.txt`, install, run the tests, then regenerate the lock files from the
+tested `.venv`. Installation for users is described in [../INSTALL.md](../INSTALL.md).
+
+The older `install_trade_web.py` (a self-extracting script) predates History, Index intraday trade,
+Telegram alerts and these docs; it is not part of the package and shouldn't be used.

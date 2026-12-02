@@ -22,15 +22,15 @@ The app listens on `127.0.0.1` only; nothing is exposed to your network.
 The package comes with `TradeWeb-<version>.zip.sha256`. In PowerShell, in the download folder:
 
 ```powershell
-(Get-FileHash .\TradeWeb-1.0.0.zip -Algorithm SHA256).Hash.ToLower()
-Get-Content .\TradeWeb-1.0.0.zip.sha256
+(Get-FileHash .\TradeWeb-1.0.1.zip -Algorithm SHA256).Hash.ToLower()
+Get-Content .\TradeWeb-1.0.1.zip.sha256
 ```
 
 The two values must match.
 
 ## 2. Install
 
-1. Extract the zip to a permanent folder, e.g. `C:\TradeWeb\TradeWeb-1.0.0`.
+1. Extract the zip to a permanent folder, e.g. `C:\TradeWeb\TradeWeb-1.0.1`.
    (Right-click → *Extract All*. Don't run it from inside the zip.)
 2. Double-click **`setup_env.bat`**. It creates `.venv` and installs the exact package versions the
    release was tested with (`requirements.lock.txt`). Takes a few minutes the first time.
@@ -67,7 +67,7 @@ The dashboard opens at `http://127.0.0.1:5000`. Keep the window open; **Ctrl+C**
 `http://127.0.0.1:5000/health` shows the running version:
 
 ```json
-{"status": "ok", "version": "1.0.0", "fyers_connected": true, "token_created_at": "02 Dec 2026, 09:05 AM"}
+{"status": "ok", "version": "1.0.1", "fyers_connected": true, "token_created_at": "02 Dec 2026, 09:05 AM"}
 ```
 
 **Keep it running during market hours.** Start it before **09:20 IST** on trading days: the scanners

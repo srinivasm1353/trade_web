@@ -44,13 +44,14 @@ INCLUDE_FILES = [
     "fyersLogin.example.txt", "telegram.example.txt", "VolumeCandleWithFIIDIIdata.txt",
     ".vscode/settings.json", ".vscode/launch.json", ".vscode/extensions.json",
 ]
-INCLUDE_DIRS = ["app", "tests", "docs"]
+INCLUDE_DIRS = ["app", "tests", "docs", "deploy"]
 EMPTY_DIRS = ["data", "logs"]
 NEVER = re.compile(r"(^|/)(__pycache__|\.pytest_cache|\.ruff_cache|\.venv)(/|$)|\.pyc$|"
                    r"(^|/)(fyersLogin\.txt|fyersLogin\.txt\.txt|telegram\.txt|telegram\.txt\.txt|\.env)$|"
                    r"^(data|logs|dist)/")
 REQUIRED = ["app/__init__.py", "app/history.py", "app/index_trade.py", "app/notify.py", "run.py",
-            "requirements.lock.txt", "setup_env.bat", "INSTALL.md", "docs/API.md", "docs/ARCHITECTURE.md"]
+            "requirements.lock.txt", "setup_env.bat", "INSTALL.md", "docs/API.md", "docs/ARCHITECTURE.md",
+            "deploy/godaddy-vps/install.sh", "deploy/godaddy-vps/DEPLOY.md"]
 SHAPES = {  # things that look like secrets wherever they appear
     "Telegram bot token": re.compile(r"\b\d{8,10}:[A-Za-z0-9_-]{35}\b"),
     "JWT / access token": re.compile(r"\beyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}"),

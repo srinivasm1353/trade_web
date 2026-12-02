@@ -1,0 +1,48 @@
+# Trade Web as an always-on Linux service (installed by install.sh to
+# /etc/systemd/system/tradeweb.service; __HOSTS__ is filled in there).
+# Same app, same run.py, same background jobs as on the PC. It listens on
+# 127.0.0.1:5000 only; nginx in front of it handles HTTPS and the password.
+
+[Unit]
+Description=Trade Web dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tradeweb
+Group=tradeweb
+WorkingDirectory=/opt/tradeweb/app
+Environment=TRADE_WEB_ALLOWED_HOSTS=__HOSTS__
+Environment=TRADE_WEB_NO_RELAUNCH=1
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/tradeweb/app/.venv/bin/python run.py --no-browser --port 5000
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+
+# Hardening: the service can read its code and secrets, and write only data/ and logs/.
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/tradeweb/app/data /opt/tradeweb/app/logs
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

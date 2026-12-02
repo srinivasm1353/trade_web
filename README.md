@@ -3,6 +3,9 @@
 Personal trading system: Fyers account dashboard now, trading journal and
 intraday/swing stock scanner next.
 
+Installing a release package (`TradeWeb-<version>.zip`): see [INSTALL.md](INSTALL.md).
+Running it on a server at https://srinivasmunigala.in (GoDaddy VPS): see [deploy/godaddy-vps/DEPLOY.md](deploy/godaddy-vps/DEPLOY.md).
+
 Developer documentation:
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — technology stack, architecture, modules, background
   jobs, data files, security, configuration

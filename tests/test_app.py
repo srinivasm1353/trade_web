@@ -265,6 +265,26 @@ def test_security(tmp_path):
     assert r.headers["Referrer-Policy"] == "same-origin"
 
 
+def test_public_host_only_when_configured(tmp_path, monkeypatch):
+    """On the VPS the proxy forwards Host: srinivasmunigala.in; locally that name is refused."""
+    site = {"Host": "srinivasmunigala.in"}
+    monkeypatch.delenv("TRADE_WEB_ALLOWED_HOSTS", raising=False)
+    assert client(tmp_path=tmp_path).get("/health", headers=site).status_code == 400
+
+    monkeypatch.setenv("TRADE_WEB_ALLOWED_HOSTS", " srinivasmunigala.in , WWW.srinivasmunigala.in ")
+    c = client(tmp_path=tmp_path)
+    for host in ("srinivasmunigala.in", "www.srinivasmunigala.in", "SrinivasMunigala.in", "127.0.0.1:5000"):
+        assert c.get("/health", headers={"Host": host}).status_code == 200, host
+    assert c.get("/health", headers={"Host": "evil.example.com"}).status_code == 400
+    # the app's own forms on the public site work; other sites still can't post
+    own = {**site, "Origin": "https://srinivasmunigala.in", "Sec-Fetch-Site": "same-origin"}
+    assert c.post("/reconnect", headers=own).status_code == 303
+    assert c.post("/reconnect", headers={**site, "Origin": "https://srinivasmunigala.in"}).status_code == 303
+    assert c.post("/reconnect", headers={**site, "Origin": "https://evil.example",
+                                         "Sec-Fetch-Site": "cross-site"}).status_code == 403
+    assert c.post("/reconnect", headers={**site, "Origin": "https://evil.example"}).status_code == 403
+
+
 # The headers real browsers send when a button on the app's own page posts a form. Under
 # "Referrer-Policy: no-referrer" Chrome/Edge send "Origin: null" - that used to be refused (403).
 BROWSER_OWN_PAGE = [

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import uuid
 from datetime import datetime
 from logging.handlers import RotatingFileHandler
@@ -22,10 +23,19 @@ from .notify import Telegram, TelegramError
 from .scanner import Scanner
 from .swing import SwingScanner
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
+
+
+def allowed_hosts() -> set[str]:
+    """This computer, plus any public names in TRADE_WEB_ALLOWED_HOSTS (comma-separated).
+
+    Only set on a server behind the HTTPS proxy (see deploy/godaddy-vps); unset = local only.
+    """
+    extra = os.environ.get("TRADE_WEB_ALLOWED_HOSTS", "")
+    return ALLOWED_HOSTS | {h.strip().lower() for h in extra.split(",") if h.strip()}
 log = logging.getLogger("trade_web")
 
 
@@ -213,10 +223,13 @@ def create_app(service: FyersService | None = None, *, strict_templates: bool = 
         return svc.cached_quotes([i["symbol"] for i in vm.INDICES], max_age=max_age)
 
     # ---- security ----------------------------------------------------
+    hosts = allowed_hosts()
+
     @app.before_request
     def guard():
-        # Only answer requests addressed to this computer (blocks DNS-rebinding).
-        if request.host.split(":")[0] not in ALLOWED_HOSTS:
+        # Only answer requests addressed to this computer or its configured public
+        # name (blocks DNS-rebinding).
+        if request.host.split(":")[0].lower() not in hosts:
             abort(400)
         # State-changing requests must come from this app's own pages (blocks CSRF).
         if request.method not in ("GET", "HEAD", "OPTIONS"):
