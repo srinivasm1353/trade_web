@@ -1,0 +1,45 @@
+{
+ "version": 1,
+ "session": "2026-12-01",
+ "levels": {
+  "nifty": {
+   "open": 26032.95,
+   "adr5": 397.4,
+   "adr10": 350.8649999999998,
+   "h5": 26231.65,
+   "l5": 25834.25,
+   "h10": 26208.3825,
+   "l10": 25857.5175
+  },
+  "banknifty": {
+   "open": 64361.25,
+   "adr5": 1317.5800000000017,
+   "adr10": 1183.4150000000016,
+   "h5": 65020.04,
+   "l5": 63702.46,
+   "h10": 64952.957500000004,
+   "l10": 63769.542499999996
+  }
+ },
+ "latest": {
+  "nifty": {
+   "t": 1796118900,
+   "close": 25893.25,
+   "high": 26077.15,
+   "low": 25864.35
+  },
+  "banknifty": {
+   "t": 1796118900,
+   "close": 64168.05,
+   "high": 64663.0,
+   "low": 64015.15
+  }
+ },
+ "events": [],
+ "latest_end": 1796119200,
+ "notes": [
+  "The final candle (15:25\u201315:30) can only be judged live at 15:30 - after the close Fyers' data for it carries NSE's official closing value."
+ ],
+ "final_live": false,
+ "saved_at": "2026-12-01T23:45:24+05:30"
+}

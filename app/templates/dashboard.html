@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% macro section_error(msg) -%}
+  {% if msg %}<div class="banner">Couldn't load this section: {{ msg }}</div>{% endif %}
+{%- endmacro %}
+
+<section class="profile card">
+  <div class="avatar">{{ profile.initial }}</div>
+  <div class="who">
+    <h1>{{ profile.name }}</h1>
+    <div class="muted">Client ID <strong>{{ profile.fy_id }}</strong></div>
+  </div>
+  <div class="meta muted small">
+    Updated {{ updated_at }}<br>
+    Logged in {{ token_created_at or 'this session' }}
+  </div>
+  {{ section_error(profile.error) }}
+  <dl class="facts">
+    <div><dt>Email</dt><dd>{{ profile.email }}</dd></div>
+    <div><dt>Mobile</dt><dd>{{ profile.mobile | mask }}</dd></div>
+    <div><dt>PAN</dt><dd>{{ profile.pan | mask }}</dd></div>
+    <div><dt>TOTP</dt><dd>{{ profile.totp | yesno }}</dd></div>
+    <div><dt>DDPI</dt><dd>{{ profile.ddpi | yesno }}</dd></div>
+    <div><dt>MTF</dt><dd>{{ profile.mtf | yesno }}</dd></div>
+  </dl>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Funds</h2><a class="btn small" href="{{ url_for('dashboard') }}">Refresh</a></div>
+  {{ section_error(funds.error) }}
+  <div class="stats">
+    {% for c in funds.cards %}
+      <div class="stat"><div class="label">{{ c.label }}</div>
+        <div class="value {{ c.value | tone if c.signed else '' }}">{{ c.value | inr }}</div></div>
+    {% endfor %}
+  </div>
+  <table>
+    <thead><tr><th>Item</th><th class="num">Equity</th><th class="num">Commodity</th></tr></thead>
+    <tbody>
+    {% for f in funds.rows %}
+      <tr><td>{{ f.title }}</td><td class="num">{{ f.equity | inr }}</td><td class="num">{{ f.commodity | inr }}</td></tr>
+    {% else %}<tr><td colspan="3" class="muted">{{ "-" if funds.error else "No fund details returned." }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<div class="grid2">
+<section class="card">
+  <div class="card-head"><h2>Positions <span class="muted small">{{ positions.open_count }} open</span></h2>
+    <span>P&amp;L <strong class="{{ positions.pl | tone }}">{{ positions.pl | inr(true) }}</strong></span></div>
+  {{ section_error(positions.error) }}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Symbol</th><th>Product</th><th class="num">Qty</th><th class="num">Avg</th><th class="num">LTP</th><th class="num">P&amp;L</th></tr></thead>
+    <tbody>
+    {% for p in positions.rows %}
+      <tr><td>{{ p.symbol }}</td><td>{{ p.product }}</td><td class="num">{{ p.qty | qty }}</td>
+        <td class="num">{{ p.avg | inr }}</td><td class="num">{{ p.ltp | inr }}</td>
+        <td class="num {{ p.pl | tone }}">{{ p.pl | inr(true) }}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">{{ "-" if positions.error else "No positions today." }}</td></tr>{% endfor %}
+    </tbody>
+    {% if positions.rows %}<tfoot><tr><td colspan="3">Realized <span class="{{ positions.realized | tone }}">{{ positions.realized | inr(true) }}</span></td>
+      <td colspan="3" class="num">Unrealized <span class="{{ positions.unrealized | tone }}">{{ positions.unrealized | inr(true) }}</span></td></tr></tfoot>{% endif %}
+  </table></div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Holdings <span class="muted small">{{ holdings.count }}</span></h2>
+    <span>P&amp;L <strong class="{{ holdings.pl | tone }}">{{ holdings.pl | inr(true) }}</strong>
+      <span class="muted small">{{ holdings.pl_pct | pct }}</span></span></div>
+  {{ section_error(holdings.error) }}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Symbol</th><th class="num">Qty</th><th class="num">Avg</th><th class="num">LTP</th><th class="num">P&amp;L</th></tr></thead>
+    <tbody>
+    {% for h in holdings.rows %}
+      <tr><td>{{ h.symbol }}</td><td class="num">{{ h.qty | qty }}</td><td class="num">{{ h.avg | inr }}</td>
+        <td class="num">{{ h.ltp | inr }}</td>
+        <td class="num {{ h.pl | tone }}">{{ h.pl | inr(true) }} <span class="muted small">{{ h.pl_pct | pct }}</span></td></tr>
+    {% else %}<tr><td colspan="5" class="muted">{{ "-" if holdings.error else "No holdings." }}</td></tr>{% endfor %}
+    </tbody>
+    {% if holdings.rows %}<tfoot><tr><td colspan="2">Invested {{ holdings.invested | inr }}</td>
+      <td colspan="3" class="num">Current {{ holdings.current | inr }}</td></tr></tfoot>{% endif %}
+  </table></div>
+</section>
+</div>
+{% endblock %}

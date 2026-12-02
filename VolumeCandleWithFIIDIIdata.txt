@@ -1,0 +1,181 @@
+//@version=5
+indicator(title='Volume Candle with FII/DII data', shorttitle='Volume Candle with FII/DII data', overlay=true)
+
+//Daily zones
+daily = input(title='Daily', defval=true)
+dopen = request.security(syminfo.tickerid, 'D', open, barmerge.gaps_off, barmerge.lookahead_on)
+dayrange = high - low
+dcol = color.red
+
+r1 = request.security(syminfo.tickerid, 'D', dayrange)
+r2 = request.security(syminfo.tickerid, 'D', dayrange[1])
+r3 = request.security(syminfo.tickerid, 'D', dayrange[2])
+r4 = request.security(syminfo.tickerid, 'D', dayrange[3])
+r5 = request.security(syminfo.tickerid, 'D', dayrange[4])
+r6 = request.security(syminfo.tickerid, 'D', dayrange[5])
+r7 = request.security(syminfo.tickerid, 'D', dayrange[6])
+r8 = request.security(syminfo.tickerid, 'D', dayrange[7])
+r9 = request.security(syminfo.tickerid, 'D', dayrange[8])
+r10 = request.security(syminfo.tickerid, 'D', dayrange[9])
+
+adr_10 = (r1 + r2 + r3 + r4 + r5 + r6 + r7 + r8 + r9 + r10) / 10
+adr_9 = (r1 + r2 + r3 + r4 + r5 + r6 + r7 + r8 + r9) / 9
+adr_8 = (r1 + r2 + r3 + r4 + r5 + r6 + r7 + r8) / 8
+adr_7 = (r1 + r2 + r3 + r4 + r5 + r6 + r7) / 7
+adr_6 = (r1 + r2 + r3 + r4 + r5 + r6) / 6
+adr_5 = (r1 + r2 + r3 + r4 + r5) / 5
+adr_4 = (r1 + r2 + r3 + r4) / 4
+adr_3 = (r1 + r2 + r3) / 3
+adr_2 = (r1 + r2) / 2
+adr_1 = r1
+
+adrhigh10 = dopen + adr_10 / 2
+adrhigh5 = dopen + adr_5 / 2
+adrlow5 = dopen - adr_5 / 2
+adrlow10 = dopen - adr_10 / 2
+
+dayh5 = plot(daily ? adrhigh5 : na, color=color.new(dcol, 0), title ="Daily-H5")
+dayh10 = plot(daily ? adrhigh10 : na, color=color.new(dcol, 0), title ="Daily-H10")
+dayl5 = plot(daily ? adrlow5 : na, color=color.new(dcol, 0), title ="Daily-L5")
+dayl10 = plot(daily ? adrlow10 : na, color=color.new(dcol, 0), title ="Daily-L10")
+fill(dayh5, dayh10, color=color.new(dcol, 90))
+fill(dayl5, dayl10, color=color.new(dcol, 90))
+
+//Weekly zones
+weekly = input(title='Weekly', defval=true)
+wopen = request.security(syminfo.tickerid, 'W', open, barmerge.gaps_off, barmerge.lookahead_on)
+weekrange = high - low
+wcol = color.blue
+
+wr1 = request.security(syminfo.tickerid, 'W', weekrange)
+wr2 = request.security(syminfo.tickerid, 'W', weekrange[1])
+wr3 = request.security(syminfo.tickerid, 'W', weekrange[2])
+wr4 = request.security(syminfo.tickerid, 'W', weekrange[3])
+wr5 = request.security(syminfo.tickerid, 'W', weekrange[4])
+wr6 = request.security(syminfo.tickerid, 'W', weekrange[5])
+wr7 = request.security(syminfo.tickerid, 'W', weekrange[6])
+wr8 = request.security(syminfo.tickerid, 'W', weekrange[7])
+wr9 = request.security(syminfo.tickerid, 'W', weekrange[8])
+wr10 = request.security(syminfo.tickerid, 'W', weekrange[9])
+
+awr_10 = (wr1 + wr2 + wr3 + wr4 + wr5 + wr6 + wr7 + wr8 + wr9 + wr10) / 10
+awr_9 = (wr1 + wr2 + wr3 + wr4 + wr5 + wr6 + wr7 + wr8 + wr9) / 9
+awr_8 = (wr1 + wr2 + wr3 + wr4 + wr5 + wr6 + wr7 + wr8) / 8
+awr_7 = (wr1 + wr2 + wr3 + wr4 + wr5 + wr6 + wr7) / 7
+awr_6 = (wr1 + wr2 + wr3 + wr4 + wr5 + wr6) / 6
+awr_5 = (wr1 + wr2 + wr3 + wr4 + wr5) / 5
+awr_4 = (wr1 + wr2 + wr3 + wr4) / 4
+awr_3 = (wr1 + wr2 + wr3) / 3
+awr_2 = (wr1 + wr2) / 2
+awr_1 = wr1
+
+awrhigh10 = wopen + awr_10 / 2
+awrhigh5 = wopen + awr_5 / 2
+awrlow5 = wopen - awr_5 / 2
+awrlow10 = wopen - awr_10 / 2
+
+weekh5 = plot(weekly ? awrhigh5 : na, color=color.new(wcol, 0))
+weekh10 = plot(weekly ? awrhigh10 : na, color=color.new(wcol, 0))
+weekl5 = plot(weekly ? awrlow5 : na, color=color.new(wcol, 0))
+weekl10 = plot(weekly ? awrlow10 : na, color=color.new(wcol, 0))
+fill(weekh5, weekh10, color=color.new(wcol, 90))
+fill(weekl5, weekl10, color=color.new(wcol, 90))
+
+//Monthly zones
+monthly = input(title='Monthly', defval=true)
+mopen = request.security(syminfo.tickerid, 'M', open, barmerge.gaps_off, barmerge.lookahead_on)
+monthrange = high - low
+mcol = color.green
+
+mr1 = request.security(syminfo.tickerid, 'M', monthrange)
+mr2 = request.security(syminfo.tickerid, 'M', monthrange[1])
+mr3 = request.security(syminfo.tickerid, 'M', monthrange[2])
+mr4 = request.security(syminfo.tickerid, 'M', monthrange[3])
+mr5 = request.security(syminfo.tickerid, 'M', monthrange[4])
+mr6 = request.security(syminfo.tickerid, 'M', monthrange[5])
+mr7 = request.security(syminfo.tickerid, 'M', monthrange[6])
+mr8 = request.security(syminfo.tickerid, 'M', monthrange[7])
+mr9 = request.security(syminfo.tickerid, 'M', monthrange[8])
+mr10 = request.security(syminfo.tickerid, 'M', monthrange[9])
+
+amr_10 = (mr1 + mr2 + mr3 + mr4 + mr5 + mr6 + mr7 + mr8 + mr9 + mr10) / 10
+amr_9 = (mr1 + mr2 + mr3 + mr4 + mr5 + mr6 + mr7 + mr8 + mr9) / 9
+amr_8 = (mr1 + mr2 + mr3 + mr4 + mr5 + mr6 + mr7 + mr8) / 8
+amr_7 = (mr1 + mr2 + mr3 + mr4 + mr5 + mr6 + mr7) / 7
+amr_6 = (mr1 + mr2 + mr3 + mr4 + mr5 + mr6) / 6
+amr_5 = (mr1 + mr2 + mr3 + mr4 + mr5) / 5
+amr_4 = (mr1 + mr2 + mr3 + mr4) / 4
+amr_3 = (mr1 + mr2 + mr3) / 3
+amr_2 = (mr1 + mr2) / 2
+amr_1 = mr1
+
+amrhigh10 = mopen + amr_10 / 2
+amrhigh5 = mopen + amr_5 / 2
+amrlom5 = mopen - amr_5 / 2
+amrlom10 = mopen - amr_10 / 2
+
+monthh5 = plot(monthly ? amrhigh5 : na, color=color.new(mcol, 0), title ="Month-H5")
+monthh10 = plot(monthly ? amrhigh10 : na, color=color.new(mcol, 0),title ="Month-H10")
+monthl5 = plot(monthly ? amrlom5 : na, color=color.new(mcol, 0), title ="Month-L5")
+monthl10 = plot(monthly ? amrlom10 : na, color=color.new(mcol, 0), title ="Month-L10")
+fill(monthh5, monthh10, color=color.new(mcol, 90))
+fill(monthl5, monthl10, color=color.new(mcol, 90))
+
+
+p = input.bool(false, title='Show PEMA', inline='1')
+//PEMA
+FastMA = input.int(defval=21, inline='1', title='')
+MiddleMA = input.int(defval=34, inline='1', title='')
+SlowMA = input.int(defval=55, inline='1', title='')
+UltraslowMA = input.int(defval=200, inline='1', title='')
+ema21 = ta.ema(hlc3, FastMA)
+ema34 = ta.ema(hlc3, MiddleMA)
+ema55 = ta.ema(hlc3, SlowMA)
+ema200 = ta.ema(hlc3, UltraslowMA)
+p11 = plot(p and ema21 ? ema21 : na, color=color.new(color.blue, 0), linewidth=1)
+p22 = plot(p and ema34 ? ema34 : na, color=color.new(color.green, 0), linewidth=1)
+p33 = plot(p and ema55 ? ema55 : na, color=color.new(color.red, 0), linewidth=1)
+p44 = plot(p and ema200 ? ema200 : na, color=color.new(color.black, 0), linewidth=1)
+
+_isSuperTrend = input.bool(false, 'Show SuperTrend', inline='2')
+Periods = input.int(title='', defval=10, inline='2')
+Multiplier = input.float(title='', step=0.1, defval=2.0, inline='2')
+atr = ta.sma(ta.tr, Periods)
+
+up = hl2 - Multiplier * atr
+up1 = nz(up[1], up)
+up := close[1] > up1 ? math.max(up, up1) : up
+dn = hl2 + Multiplier * atr
+dn1 = nz(dn[1], dn)
+dn := close[1] < dn1 ? math.min(dn, dn1) : dn
+trend = 1
+trend := nz(trend[1], trend)
+trend := trend == -1 and close > dn1 ? 1 : trend == 1 and close < up1 ? -1 : trend
+
+
+Trend = 0.0
+TrendUp = 0.0
+TrendDown = 0.0
+TrendUp := close[1] > TrendUp[1] ? math.max(up, TrendUp[1]) : up
+TrendDown := close[1] < TrendDown[1] ? math.min(dn, TrendDown[1]) : dn
+
+Trend := close > TrendDown[1] ? 1 : close < TrendUp[1] ? -1 : nz(Trend[1], 1)
+Tsl = Trend == 1 ? TrendUp : TrendDown
+
+linecolor = Trend == 1 ? color.green : color.red
+
+plot(_isSuperTrend ? Tsl : na, color=linecolor, style=plot.style_line, linewidth=1, title='SuperTrend')
+
+//VWAP
+PlotVWAP = input(title='Plot VWAP?', defval=true)
+VWAPSource = input(title='VWAP Source', defval=close)
+VWAPrice = ta.vwap(VWAPSource)
+plot(PlotVWAP ? VWAPrice : na, color=#e44922, title='VWAP')
+
+//Change candle bar based on volume
+PlotVol = input.bool(title = "Plot Volume?", defval=true)
+period = input.int(defval = 20, title = 'Enter Volume Period', step=1)
+incre = input.float(defval = 1.2, title = 'Enter Volume increment', step=.1)
+uv = volume>ta.ema(volume,period)*incre
+barcolor(uv and PlotVol?color.yellow:na)
+

@@ -1,0 +1,11 @@
+# Optional: Telegram alerts for Intraday -> Index intraday trade.
+# Copy this file to telegram.txt (same folder as run.py) and fill in your own values.
+# telegram.txt is git-ignored and never included in a package. Never share it.
+#
+# bot_token: from @BotFather (/newbot)
+# chat_id:   your chat with the bot (message the bot first; ask @userinfobot for your id).
+#            A group id starts with "-".
+# Then click "Send test alert" on the Index intraday trade page.
+
+bot_token = 123456789:REPLACE-WITH-YOUR-BOT-TOKEN
+chat_id = 987654321

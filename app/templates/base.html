@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Trade Web{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="dot"></span>Trade Web</div>
+    <nav>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">Account</a>
+      <a href="{{ url_for('intraday') }}" class="{{ 'active' if request.endpoint in ('intraday', 'index_trade') }}">Intraday</a>
+      <a href="{{ url_for('swing_page') }}" class="{{ 'active' if request.endpoint == 'swing_page' }}">Swing</a>
+      <a href="{{ url_for('history') }}" class="{{ 'active' if request.endpoint in ('history', 'history_page') }}">History</a>
+      <span class="soon" title="Coming next">Journal</span>
+      <span class="soon" title="Coming next">Scanner</span>
+    </nav>
+    <form method="post" action="{{ url_for('reconnect') }}">
+      <button class="btn" type="submit">Reconnect Fyers</button>
+    </form>
+  </header>
+  <main class="{% block main_class %}{% endblock %}">{% block content %}{% endblock %}</main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

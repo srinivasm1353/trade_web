@@ -1,0 +1,8 @@
+# Exact test/lint tool versions Trade Web was tested with (installed by setup_env.bat / setup_env.sh).
+colorama==0.4.6
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.2.0
+ruff==0.17.6

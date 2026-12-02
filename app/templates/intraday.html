@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Intraday · Trade Web{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block content %}
+{% include "_intraday_tabs.html" %}
+<div class="intraday-grid">
+
+  <section class="card index-card" id="index-card" data-endpoint="{{ url_for('intraday_indices') }}">
+    <div class="card-head">
+      <h2>Index Spot</h2>
+      <span class="live small" id="live-status" title="Refreshes every 15 seconds during market hours">
+        <span class="live-dot"></span><span id="updated-at">{{ updated_at }}</span>
+      </span>
+    </div>
+
+    <div class="banner" id="index-error" {% if not indices.error %}hidden{% endif %}>
+      {{ indices.error or '' }}
+    </div>
+
+    {% for r in indices.rows %}
+    <div class="index-row" data-key="{{ r.key }}">
+      <div class="index-name">
+        <div class="index-label">{{ r.label }}</div>
+        <div class="muted small" data-field="error">{{ r.error or '' }}</div>
+      </div>
+      <div class="index-price">
+        <div class="price" data-field="price">{{ r.price | points }}</div>
+        <div class="change {{ (r.change if r.change is not none else r.change_pct) | tone }}" data-field="change-wrap">
+          <span data-field="change">{{ r.change | points(true) }}</span>
+          <span class="pct" data-field="change_pct">{{ (r.change_pct | pct) or '-' }}</span>
+        </div>
+      </div>
+      <dl class="ohlc small">
+        <div><dt>Open</dt><dd data-field="open">{{ r.open | points }}</dd></div>
+        <div><dt>High</dt><dd data-field="high">{{ r.high | points }}</dd></div>
+        <div><dt>Low</dt><dd data-field="low">{{ r.low | points }}</dd></div>
+        <div><dt>Prev close</dt><dd data-field="prev_close">{{ r.prev_close | points }}</dd></div>
+      </dl>
+      <div class="oi-writers" data-role="oi">
+        {% for key, label, cls, hint in [("pe", "Highest PE writers", "pe", "support"), ("ce", "Highest CE writers", "ce", "resistance")] %}
+        {% set b = r.oi[key] %}
+        <div class="oi-item {{ cls }}" data-oi="{{ key }}"
+             title="Strike with the highest {{ key|upper }} open interest for the nearest expiry (often read as {{ hint }})">
+          <div class="oi-label">{{ label }}</div>
+          <div class="oi-strike" data-field="strike">{{ (b.strike | strike) if b else '-' }}</div>
+          <div class="oi-meta small">
+            OI <span data-field="oi">{{ (b.oi | oi) if b else '-' }}</span>
+            <span class="{{ (b.oich | tone) if b else '' }}" data-field="oich"
+                  title="Change in OI today">{{ (b.oich | oi(true)) if b else '' }}</span>
+            <span class="tag" data-field="edge" title="At the edge of the fetched strikes - the true peak may be further out"
+                  {% if not (b and b.edge) %}hidden{% endif %}>edge</span>
+          </div>
+        </div>
+        {% endfor %}
+        <div class="oi-foot muted small">
+          <span data-field="oi_error">{{ (r.oi.error ~ " · ") if r.oi.error else "" }}</span>
+          Expiry <span data-field="expiry">{{ r.oi.expiry or '-' }}</span>
+          · PCR <span data-field="pcr" title="Put/Call ratio of total open interest">{{ '%.2f' % r.oi.pcr if r.oi.pcr is not none else '-' }}</span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+
+  {% for side, title, word, rule in [("H5", "Day H5", "above", "H5 = day open + ADR(5)/2"),
+                                       ("L5", "Day L5", "below", "L5 = day open − ADR(5)/2")] %}
+  <section class="card scan-card" data-side="{{ side }}">
+    <div class="card-head">
+      <h2>{{ title }} <span class="count muted small" data-role="count"></span></h2>
+      <span class="muted small" data-role="scan-time"></span>
+    </div>
+    <p class="muted small scan-help">
+      Nifty 200 stocks that crossed {{ word }} {{ side }} in the last 5 minutes: the latest 5-minute
+      candle closed {{ word }} it and the one before did not. {{ rule }}. Refreshed after every candle.
+    </p>
+    <div class="window small" data-role="window"></div>
+    <div class="table-wrap scan-table">
+      <table>
+        <thead><tr>
+          <th>Symbol</th><th>Sector</th>
+          <th class="num" title="Close of the 5-minute candle that crossed">Close</th>
+          <th class="num">{{ side }}</th>
+          <th class="num" title="How far the candle closed {{ word }} {{ side }}">Dist</th>
+        </tr></thead>
+        <tbody data-role="rows"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+  {% endfor %}
+
+  <div class="scan-status muted small" id="scan-status" data-endpoint="{{ url_for('intraday_scan') }}"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/intraday.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/scanner.js') }}" defer></script>
+{% endblock %}

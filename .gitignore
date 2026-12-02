@@ -1,0 +1,19 @@
+# Secrets - never commit
+fyersLogin.txt
+telegram.txt
+telegram.txt.txt
+.env
+data/access_token.json
+
+# Build output
+dist/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Logs
+logs/*.log

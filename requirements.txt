@@ -1,0 +1,20 @@
+# Web app
+Flask>=3.0
+waitress>=3.0
+
+# Fyers login + API
+pyotp>=2.9
+requests>=2.31
+
+# Dependencies of fyers-apiv3. The SDK itself is installed separately with
+# --no-deps (see setup_env.bat) because it pins old versions that don't
+# install on Python 3.13+.
+aiohttp>=3.9
+aws-lambda-powertools>=2.0
+websocket-client>=1.6
+protobuf>=4.0
+setuptools<81
+
+# Data / analysis (for the journal and stock scanner to come)
+pandas>=2.2
+numpy>=1.26

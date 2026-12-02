@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Index intraday trade · Intraday · Trade Web{% endblock %}
+{% block main_class %}wide{% endblock %}
+
+{% macro captures(rows, empty) %}
+<div class="table-wrap">
+  <table class="trade-table">
+    <thead><tr>
+      <th title="The 5-minute candle that crossed">Candle</th><th>Index</th><th>Signal</th>
+      <th class="num" title="Close of the crossing candle - the captured price">Price</th>
+      <th class="num">Level</th>
+      <th class="num" title="How far beyond the level the candle closed (points)">Beyond</th>
+      <th class="num" title="Points moved since the capture, in the signal's direction (+ = continued, − = reversed), up to the latest 5-minute close">Since</th>
+      <th>Captured</th>
+    </tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="sig-{{ r.side | lower }}">
+        <td><strong>{{ r.candle }}</strong></td>
+        <td><a href="https://www.tradingview.com/chart/?symbol={{ r.tv | urlencode }}&interval=5" target="_blank"
+               rel="noopener noreferrer" title="Open the 5-minute chart on TradingView">{{ r.index }}</a></td>
+        <td><span class="zone {{ 'h' if r.side == 'H5' else 'l' }}">Crossed {{ r.word }} {{ r.side }}</span>
+          {% if r.past10 %}<span class="tag" title="Also closed {{ r.word }} {{ 'H10' if r.side == 'H5' else 'L10' }}">{{ 'H10' if r.side == 'H5' else 'L10' }}</span>{% endif %}</td>
+        <td class="num"><strong>{{ r.close | points }}</strong></td>
+        <td class="num muted">{{ r.level | points }}</td>
+        <td class="num {{ r.dist | tone }}">{{ r.dist | points(true) }}</td>
+        <td class="num {{ r.move | tone }}">{{ r.move | points(true) }}</td>
+        <td class="small">{% if r.live %}<span class="muted">live</span>{% else %}<span class="tag" title="The app wasn't running when this candle closed - found from the day's candles at {{ r.found }}">found {{ r.found }}</span>{% endif %}
+          {% if r.alert == 'sent' %}<span class="alert-state sent" title="Telegram alert sent">✓ alerted</span>
+          {% elif r.alert == 'pending' %}<span class="alert-state" title="Telegram alert queued">sending…</span>
+          {% elif r.alert == 'failed' %}<span class="alert-state failed" title="Telegram didn't accept the alert in time - see logs/app.log">alert failed</span>
+          {% elif r.alert == 'too_old' %}<span class="alert-state" title="Found more than 15 minutes after the candle closed - no alert sent">no alert (late)</span>
+          {% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="muted">{{ empty }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+{% block content %}
+{% include "_intraday_tabs.html" %}
+{% set d = trade.today %}
+<section class="card" id="index-trade" data-endpoint="{{ url_for('index_trade_api') }}"
+         data-latest="{{ trade.latest_end or '' }}">
+  <div class="card-head">
+    <h2>Index intraday trade · Day H5 / L5 crossings (5 min)</h2>
+    <span class="muted small" data-role="status">{{ trade.status }}{% if trade.next_run and trade.status == 'Live' %} · next check {{ trade.next_run }}{% endif %}</span>
+  </div>
+  <p class="muted small scan-help">
+    NIFTY 50 and BANK NIFTY on the 5-minute chart. A capture is recorded when a candle
+    <strong>closes above Day H5</strong> after the previous candle closed at or below it, or
+    <strong>closes below Day L5</strong> after the previous one closed at or above it. The captured price is
+    that candle's close. H5/L5 = day open ± ADR(5)/2 (average range of the last 5 completed days) - the same
+    Pine Script levels as the stock lists. Checked 8 seconds after every 5-minute candle.
+  </p>
+
+  <div class="telegram-bar small">
+    {% if telegram.enabled %}
+      <span class="alert-state sent">Telegram alerts on</span>
+      <span class="muted">chat {{ telegram.chat }} · {{ telegram.sent }} sent since start{% if telegram.failed %} · {{ telegram.failed }} failed{% endif %}</span>
+      {% if telegram.last_error %}<span class="alert-state failed">{{ telegram.last_error }}</span>{% endif %}
+    {% else %}
+      <span class="alert-state">Telegram alerts off</span> <span class="muted">{{ telegram.problem }}</span>
+    {% endif %}
+    <form method="post" action="{{ url_for('telegram_test') }}">
+      <button class="btn small" type="submit" title="Re-read telegram.txt and send a test message">Send test alert</button>
+    </form>
+    {% if test == 'ok' %}<span class="alert-state sent">Test alert sent - check Telegram</span>
+    {% elif test %}<span class="alert-state failed">Test failed: {{ test }}</span>{% endif %}
+  </div>
+
+  {% if d %}
+  <div class="trade-session small"><strong>{{ d.session }}</strong>{% if d.candle %} · up to the {{ d.candle }} candle{% endif %}</div>
+  <div class="trade-indices">
+    {% for i in d.indices %}
+    <div class="trade-index">
+      <div class="trade-index-head">
+        <span class="index-label">{{ i.label }}</span>
+        <span class="price">{{ i.close | points }}</span>
+      </div>
+      {% if i.levels %}
+      <div class="small {{ 'up' if i.state == 'Above H5' else 'down' if i.state == 'Below L5' else 'muted' }}">
+        {{ i.state or '' }}{% if i.as_of %} <span class="muted">· 5-min close at {{ i.as_of }}</span>{% endif %}</div>
+      <dl class="levels small">
+        <div><dt>H10</dt><dd>{{ i.levels.h10 | points }}</dd></div>
+        <div><dt>H5</dt><dd class="up">{{ i.levels.h5 | points }}</dd></div>
+        <div><dt>Day open</dt><dd>{{ i.levels.open | points }}</dd></div>
+        <div><dt>L5</dt><dd class="down">{{ i.levels.l5 | points }}</dd></div>
+        <div><dt>L10</dt><dd>{{ i.levels.l10 | points }}</dd></div>
+        <div><dt>ADR(5)</dt><dd>{{ i.levels.adr5 | points }}</dd></div>
+        <div><dt>Day high</dt><dd>{{ i.high | points }}</dd></div>
+        <div><dt>Day low</dt><dd>{{ i.low | points }}</dd></div>
+      </dl>
+      {% else %}
+      <div class="muted small">No levels yet.</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <h3 class="trade-h3">Captures · {{ d.session }} <span class="muted small">{{ d.rows | length }}</span></h3>
+  {{ captures(d.rows, "No crossing of Day H5 or Day L5 yet in this session.") }}
+  {% for n in d.notes %}<div class="muted small note">{{ n }}</div>{% endfor %}
+  {% else %}
+  <p class="muted">Nothing captured yet. The first check runs after the 09:15–09:20 candle of the next trading day
+    (keep the app running during market hours).</p>
+  {% endif %}
+</section>
+
+{% if trade.history %}
+<section class="card">
+  <div class="card-head"><h2>Earlier sessions</h2><span class="muted small">"Since" is the move to that day's last 5-minute close</span></div>
+  {% for s in trade.history %}
+  <details class="trade-day" {% if loop.first %}open{% endif %}>
+    <summary><strong>{{ s.session }}</strong> <span class="muted small">· {{ s.rows | length }} capture{{ '' if s.rows | length == 1 else 's' }}
+      {% for i in s.indices if i.levels %} · {{ i.label }} H5 {{ i.levels.h5 | points }} / L5 {{ i.levels.l5 | points }}{% endfor %}</span></summary>
+    {{ captures(s.rows, "No crossings in this session.") }}
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/index_trade.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,41 @@
+{
+ "version": 2,
+ "product": "banknifty-monthly",
+ "records": {
+  "2026-12-29": {
+   "expiry": "2026-12-29",
+   "day_one": "2026-11-25",
+   "status": "open",
+   "entry": {
+    "at": "2026-12-02T11:38:23+05:30",
+    "late": true,
+    "mid_series": true,
+    "source": "1-minute candles",
+    "spot": 63402.5,
+    "pcr": 0.8961972154013512
+   },
+   "exit": null,
+   "pe": {
+    "symbol": "NSE:BANKNIFTY26DEC65000PE",
+    "strike": 65000.0,
+    "oi": 899940.0,
+    "oich": -25080.0,
+    "edge": false,
+    "entry": 1943.45,
+    "exit": null
+   },
+   "ce": {
+    "symbol": "NSE:BANKNIFTY26DEC66000CE",
+    "strike": 66000.0,
+    "oi": 1661340.0,
+    "oich": 28890.0,
+    "edge": false,
+    "entry": 361.7,
+    "exit": null
+   },
+   "notes": [
+    "History started on Wed 02 Dec; this series began on Wed 25 Nov, so its strikes are from Wed 02 Dec 11:38 AM."
+   ]
+  }
+ }
+}

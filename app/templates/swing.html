@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Swing · Trade Web{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block content %}
+<section class="card swing-card" id="swing" data-endpoint="{{ url_for('swing_api') }}"
+         data-running="{{ 'true' if swing.running else 'false' }}">
+  <div class="card-head">
+    <h2>Daily Chart for Swing <span class="count muted small">{{ swing.rows | length }}</span></h2>
+    <form method="post" action="{{ url_for('swing_run') }}">
+      <button class="btn small" type="submit"
+              {% if swing.running or swing.market_hours %}disabled{% endif %}
+              title="{{ 'Runs automatically after 16:00 IST' if swing.market_hours else 'Run the scan again now' }}">
+        {{ 'Running…' if swing.running else 'Run now' }}</button>
+    </form>
+  </div>
+  <p class="muted small scan-help">
+    Nifty 500 stocks whose <strong>daily close</strong> is within {{ near_pct }}% of
+    <span class="zone h">Month-H5</span> or <span class="zone l">Month-L5</span> (either side), from the
+    Pine Script's monthly zones on a daily chart: Month-H5/L5 = month open ± AMR(5)/2, where AMR(5) is the
+    average monthly range (high − low) of the last 5 completed months. Runs every trading day after
+    16:00 IST, once NSE's closing prices are out.
+  </p>
+
+  <div class="swing-meta small">
+    {% if swing.session %}
+      <strong>Daily close of {{ swing.session }}</strong> · levels for {{ swing.month }}
+      · generated {{ swing.generated_at }}
+    {% endif %}
+    {% if swing.running or swing.status != 'Done' %}
+      <span class="status-line" data-role="status">· {{ swing.status }}
+        {% if swing.progress %}({{ swing.progress[0] }}/{{ swing.progress[1] }}){% endif %}</span>
+    {% endif %}
+  </div>
+
+  <div class="filters" role="group" aria-label="Filter by zone">
+    <button class="chip active" type="button" data-filter="all">All</button>
+    <button class="chip" type="button" data-filter="Month-H5">Near Month-H5</button>
+    <button class="chip" type="button" data-filter="Month-L5">Near Month-L5</button>
+  </div>
+
+  <div class="table-wrap">
+    <table class="swing-table">
+      <thead><tr>
+        <th>Symbol</th><th>Sector</th><th class="num">Close</th><th class="num">Day</th>
+        <th>Zone</th><th class="num">Level</th>
+        <th class="num" title="Distance of the daily close from the level (+ above, − below)">Dist</th>
+        <th class="num">Month open</th>
+      </tr></thead>
+      <tbody>
+      {% for r in swing.rows %}
+        <tr data-zone="{{ r.zone }}" title="{{ r.name }}">
+          <td><a href="https://www.tradingview.com/chart/?symbol={{ ('NSE:' ~ r.symbol.replace('&', '_')) | urlencode }}&interval=D"
+                 target="_blank" rel="noopener noreferrer" title="Open daily chart on TradingView">{{ r.symbol }}</a></td>
+          <td class="sector" title="{{ r.industry }}">{{ r.sector }}</td>
+          <td class="num">{{ r.close | points }}</td>
+          <td class="num {{ r.chg_pct | tone }}">{{ (r.chg_pct | pct) or '-' }}</td>
+          <td><span class="zone {{ 'h' if r.zone == 'Month-H5' else 'l' }}">{{ r.zone }}</span>
+              <span class="muted small">{{ r.side }}</span></td>
+          <td class="num muted">{{ r.level | points }}</td>
+          <td class="num {{ r.dist_pct | tone }}">{{ r.dist_pct | pct }}</td>
+          <td class="num muted">{{ r.month_open | points }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="muted">
+          {% if swing.session %}No Nifty 500 stock closed within {{ near_pct }}% of Month-H5 or Month-L5.
+          {% else %}{{ swing.status }}{% endif %}
+        </td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="scan-status muted small">
+    {% if swing.universe %}<div>{{ swing.universe }}{% if swing.next_run %} · next run {{ swing.next_run }}{% endif %}</div>{% endif %}
+    {% for n in swing.notes %}<div class="note">{{ n }}</div>{% endfor %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/swing.js') }}" defer></script>
+{% endblock %}

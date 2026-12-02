@@ -1,0 +1,81 @@
+{
+ "version": 2,
+ "product": "nifty-weekly",
+ "records": {
+  "2026-12-01": {
+   "expiry": "2026-12-01",
+   "day_one": "2026-11-25",
+   "status": "closed",
+   "entry": {
+    "at": "2026-11-30T10:34:44+05:30",
+    "late": true,
+    "mid_series": true,
+    "source": "1-minute candles",
+    "spot": 25835.1,
+    "pcr": 0.7428710695108488
+   },
+   "exit": {
+    "at": "2026-12-01T14:32:09+05:30",
+    "late": true,
+    "source": "1-minute candles",
+    "spot": 25921.6
+   },
+   "pe": {
+    "symbol": "NSE:NIFTY26D0125800PE",
+    "strike": 25800.0,
+    "oi": 17631185.0,
+    "oich": 13005725.0,
+    "edge": false,
+    "entry": 91.65,
+    "exit": 2.6
+   },
+   "ce": {
+    "symbol": "NSE:NIFTY26D0126000CE",
+    "strike": 26000.0,
+    "oi": 23408645.0,
+    "oich": 5648145.0,
+    "edge": false,
+    "entry": 55.05,
+    "exit": 11.65
+   },
+   "notes": [
+    "History started on Mon 30 Nov; this series began on Wed 25 Nov, so its strikes are from Mon 30 Nov 10:34 AM."
+   ]
+  },
+  "2026-12-08": {
+   "expiry": "2026-12-08",
+   "day_one": "2026-12-02",
+   "status": "open",
+   "entry": {
+    "at": "2026-12-02T11:40:23+05:30",
+    "late": true,
+    "mid_series": false,
+    "source": "1-minute candles",
+    "spot": 25609.5,
+    "pcr": 0.6707695067508957
+   },
+   "exit": null,
+   "pe": {
+    "symbol": "NSE:NIFTY26D0825000PE",
+    "strike": 25000.0,
+    "oi": 9103835.0,
+    "oich": 2433925.0,
+    "edge": false,
+    "entry": 31.85,
+    "exit": null
+   },
+   "ce": {
+    "symbol": "NSE:NIFTY26D0826000CE",
+    "strike": 26000.0,
+    "oi": 12975170.0,
+    "oich": 7568340.0,
+    "edge": false,
+    "entry": 81.35,
+    "exit": null
+   },
+   "notes": [
+    "Captured late at 11:40 AM: strikes are from the open interest at that time."
+   ]
+  }
+ }
+}

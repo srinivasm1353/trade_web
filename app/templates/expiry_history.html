@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}{{ product.tab }} · History · Trade Web{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block content %}
+<nav class="subtabs" aria-label="History">
+  {% for t in tabs %}
+  <a href="{{ url_for('history_page', key=t.key) }}" class="{{ 'active' if t.key == product.key }}"
+     {% if t.key == product.key %}aria-current="page"{% endif %}>{{ t.label }}</a>
+  {% endfor %}
+</nav>
+
+{% set o = weekly.open %}
+<section class="card">
+  <div class="card-head">
+    <h2>{{ product.title }} · highest PE / CE writers</h2>
+    <span class="muted small">{{ weekly.status }}</span>
+  </div>
+  <p class="muted small scan-help">
+    {% if cycle == 'monthly' %}
+    {{ product.index_label }} options expire monthly on the <strong>last Tuesday of the month</strong> (the
+    trading day before, if that Tuesday is a holiday), and the next series starts the day after.
+    {% else %}
+    {{ product.index_label }} weekly options expire every <strong>Tuesday</strong> (the trading day before, if
+    Tuesday is a holiday), and the next series starts the day after.
+    {% endif %}
+    At <strong>10:30 IST on day one</strong> of each series (normally the Wednesday after the previous
+    expiry) the strikes with the highest <span class="zone h">Put OI</span> and highest
+    <span class="zone l">Call OI</span> for that expiry are captured with their option prices. The strikes
+    then stay fixed, and the same two contracts are priced again at <strong>14:30 IST on expiry day</strong>.
+  </p>
+
+  {% if o %}
+  <div class="weekly-open">
+    <div class="weekly-open-head">
+      <strong>Current series</strong> · day one {{ o.day_one }} · expiry {{ o.expiry }} · captured {{ o.entry_at }}
+      {% if o.mid_series %}<span class="tag" title="History started during this series">mid-series</span>{% endif %}
+      {% if o.entry_late %}<span class="tag">late</span>{% endif %}
+      {% if o.entry_spot is not none %}<span class="muted"> · {{ product.index_label }} {{ o.entry_spot | points }}</span>{% endif %}
+    </div>
+    <div class="oi-writers">
+      {% for side, label, cls, live in (('pe', 'Highest PE writers', 'pe', weekly.live.pe),
+                                         ('ce', 'Highest CE writers', 'ce', weekly.live.ce)) %}
+      {% set leg = o[side] %}
+      <div class="oi-item {{ cls }}">
+        <div class="oi-label">{{ label }} · {{ leg.symbol }}</div>
+        <div class="oi-strike">{{ leg.strike | strike }} {{ side | upper }}
+          {% if leg.edge %}<span class="tag" title="Highest OI was at the edge of the fetched strike range">edge</span>{% endif %}</div>
+        <div class="oi-meta">10:30 price <strong>{{ leg.entry | inr }}</strong>
+          {% if live is not none and leg.entry %} · now {{ live | inr }}
+            <span class="{{ (live - leg.entry) | tone }}">{{ ((live - leg.entry) / leg.entry * 100) | pct }}</span>
+          {% endif %}</div>
+        <div class="oi-meta small">OI {{ leg.oi | oi }} · change {{ leg.oich | oi(signed=True) }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="muted small">
+      Exit price captured at 14:30 on {{ o.expiry }}.
+      {% if weekly.live.at and weekly.live.error is none %}Current prices as of {{ weekly.live.at }}.
+      {% elif weekly.live.error %}Current price: {{ weekly.live.error }}{% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="table-wrap">
+    <table class="weekly-table">
+      <thead>
+        <tr>
+          <th rowspan="2">Day one</th><th rowspan="2">Expiry</th>
+          <th colspan="4" class="grp pe">PUT (PE) · highest writers</th>
+          <th colspan="4" class="grp ce">CALL (CE) · highest writers</th>
+          <th colspan="3" class="grp">PE + CE premium</th>
+          <th rowspan="2">Status</th>
+        </tr>
+        <tr>
+          <th class="num">Strike</th><th class="num">10:30</th><th class="num">Expiry 14:30</th><th class="num">Change</th>
+          <th class="num">Strike</th><th class="num">10:30</th><th class="num">Expiry 14:30</th><th class="num">Change</th>
+          <th class="num">10:30</th><th class="num">14:30</th><th class="num">Change</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in weekly.rows %}
+        <tr class="status-{{ r.status }}"
+            title="{% if r.entry_at %}Captured {{ r.entry_at }}{% if r.entry_source %} ({{ r.entry_source }}){% endif %}{% if r.pcr is not none %} · PCR {{ '%.2f' | format(r.pcr) }}{% endif %}{% endif %}{% if r.exit_at %} · exit {{ r.exit_at }} ({{ r.exit_source }}){% endif %}">
+          <td>{{ r.day_one }}</td>
+          <td>{{ r.expiry }}{% if r.expiry_shifted %} <span class="tag" title="Tuesday was a holiday, so the expiry moved to the trading day before">holiday</span>{% endif %}</td>
+          {% for leg in (r.pe, r.ce) %}
+          <td class="num"><strong>{{ leg.strike | strike }}</strong></td>
+          <td class="num">{{ leg.entry | inr }}</td>
+          <td class="num">{{ leg.exit | inr }}</td>
+          <td class="num {{ leg.change | tone }}">{{ leg.change | inr(signed=True) }}
+            <span class="small">{{ leg.change_pct | pct }}</span></td>
+          {% endfor %}
+          <td class="num">{{ r.total_entry | inr }}</td>
+          <td class="num">{{ r.total_exit | inr }}</td>
+          <td class="num {{ r.total_change | tone }}">{{ r.total_change | inr(signed=True) }}
+            <span class="small">{{ r.total_change_pct | pct }}</span></td>
+          <td>
+            <span class="badge {{ r.status }}">{{ r.status_label }}</span>
+            {% if r.mid_series %}<span class="tag" title="History started during this series">mid-series</span>{% endif %}
+            {% if r.entry_late %}<span class="tag" title="Entry captured after 10:30">late</span>{% endif %}
+            {% if r.exit_late and r.status == 'closed' %}<span class="tag" title="14:30 price taken from 1-minute candles">backfilled</span>{% endif %}
+          </td>
+        </tr>
+        {% if r.notes %}
+        <tr class="notes-row"><td></td><td colspan="13" class="muted small">{{ r.notes | join(' ') }}</td></tr>
+        {% endif %}
+      {% else %}
+        <tr><td colspan="14" class="muted">Nothing captured yet. The first capture is at the next 10:30 IST
+          on a trading day{% if weekly.next %} ({{ weekly.next }}){% endif %} - that series is marked mid-series,
+          and every series after it is captured on its day one. Keep the app running then.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="scan-status muted small">
+    {% if weekly.next %}<div>Next: {{ weekly.next }}</div>{% endif %}
+    <div class="note">Prices are the last traded price at that minute. Change = 14:30 price − 10:30 price
+      (negative means the premium decayed, which is what the option writers gain). Saved in
+      data/history/{{ product.file_name }}.</div>
+  </div>
+</section>
+{% endblock %}

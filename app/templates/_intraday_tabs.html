@@ -1,0 +1,6 @@
+<nav class="subtabs" aria-label="Intraday">
+  {% for endpoint, label in (('intraday', 'Stocks H5 / L5'), ('index_trade', 'Index intraday trade')) %}
+  <a href="{{ url_for(endpoint) }}" class="{{ 'active' if request.endpoint == endpoint }}"
+     {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>

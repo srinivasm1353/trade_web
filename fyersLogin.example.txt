@@ -1,0 +1,15 @@
+# Copy this file to fyersLogin.txt (same folder as run.py) and fill in your own values.
+# fyersLogin.txt is git-ignored and never included in a package. Never share it.
+#
+# app_id, secret_key, redirect_uri: from your API app at https://myapi.fyers.in/dashboard
+#   (redirect_uri must match the app exactly; app_id includes the suffix, e.g. -100)
+# totp_key: the secret shown when you enabled External 2FA TOTP in Fyers
+#   (My Account -> Security) - the long key, not a 6-digit code
+# pin: your 4-digit Fyers login PIN
+
+fy_id = XA12345
+app_id = ABCD1234EF-100
+secret_key = YOURAPPSECRET
+redirect_uri = https://trade.fyers.in/api-login/redirect-uri/index.html
+totp_key = ABCDEFGHIJKLMNOPQRSTUVWXYZ234567
+pin = 1234
